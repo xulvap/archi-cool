@@ -26,7 +26,7 @@ from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).parent
-DATA_PATH = HERE.parent / "data.json"
+DATA_PATH = HERE.parent / "data" / "data.json"
 REPORT_PATH = HERE.parent / "verify_styles_report.txt"
 
 SPARQL_ENDPOINT = "https://query.wikidata.org/sparql"

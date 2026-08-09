@@ -1,7 +1,8 @@
 # Base Wikidata
 
-Une 3e base candidate pour archi.cool, en plus de `data.json` (241 lieux MH)
-et `acr/data-acr.json` (1824 lieux ACR) — **base séparée pour l'instant**,
+Une 3e base candidate pour archi.cool, en plus de `data/data.json` (241 lieux
+MH) et `data/acr/data-acr.json` (1824 lieux ACR) — **base séparée pour
+l'instant**,
 même logique que ACR : on prépare, on fusionnera plus tard.
 
 ## Pourquoi Wikidata
@@ -22,7 +23,7 @@ matching approximatif par nom/commune).
 ## Comment régénérer
 
 ```bash
-python3 wikidata/build.py
+python3 data/wikidata/build.py
 ```
 
 Interroge le point d'accès public Wikidata Query Service (SPARQL) à chaque

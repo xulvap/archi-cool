@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Fills in missing `code_postal` for a places JSON file (data.json,
-acr/data-acr.json, wikidata/data-wikidata.json — anything sharing the same
-`lat`/`lon`/`code_postal` fields), by reverse-geocoding each place's
+Fills in missing `code_postal` for a places JSON file (data/data.json,
+data/acr/data-acr.json, data/wikidata/data-wikidata.json — anything sharing
+the same `lat`/`lon`/`code_postal` fields), by reverse-geocoding each place's
 coordinates against the French national address API (same api-adresse.
 data.gouv.fr endpoint already used elsewhere in this project for the
 "search a city" fallback).
@@ -11,8 +11,8 @@ Only touches entries that already have coordinates and don't already have
 a postal code — never overwrites anything, never guesses for places with
 no lat/lon.
 
-Usage: python3 scripts/geocode_postal.py acr/data-acr.json
-       python3 scripts/geocode_postal.py wikidata/data-wikidata.json
+Usage: python3 scripts/geocode_postal.py data/acr/data-acr.json
+       python3 scripts/geocode_postal.py data/wikidata/data-wikidata.json
 """
 import json
 import sys

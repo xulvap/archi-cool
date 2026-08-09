@@ -1,10 +1,9 @@
 .DS_Store
 node_modules/
-_check.js
 .claude/
-lieux.xlsx
-photos-a-faire.xlsx
-acr/acr-source.csv
-inventaire/
+data/lieux.xlsx
+data/photos-a-faire.xlsx
+data/acr/acr-source.csv
+data/inventaire/
 verify_report.txt
 verify_styles_report.txt

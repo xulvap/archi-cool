@@ -1850,7 +1850,7 @@ document.getElementById('dp-back').onclick = (e) => {
 // no-cache: always revalidate with the server instead of trusting a stale disk-cached copy —
 // the static host sends no Cache-Control/ETag on data.json, so browsers can otherwise serve
 // last visit's data (missing newly-added fields like place images) until a hard refresh.
-fetch('./data.json', {cache: 'no-cache'})
+fetch('./data/data.json', {cache: 'no-cache'})
   .then(r => r.json())
   .then(data => {
     DATA = data;

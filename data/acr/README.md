@@ -19,11 +19,12 @@ Monuments Historiques, mais pour des édifices **non protégés au titre des MH*
 ## Comment régénérer
 
 ```bash
-python3 acr/build.py
+python3 data/acr/build.py
 ```
 
-Télécharge le CSV source à jour et régénère `acr/data-acr.json`. Le CSV brut
-(`acr/acr-source.csv`, ~6 Mo) n'est pas versionné — seul le JSON transformé l'est.
+Télécharge le CSV source à jour et régénère `data/acr/data-acr.json`. Le CSV
+brut (`data/acr/acr-source.csv`, ~6 Mo) n'est pas versionné — seul le JSON
+transformé l'est.
 
 ## Ce qui est déjà fait (transform mécanique)
 

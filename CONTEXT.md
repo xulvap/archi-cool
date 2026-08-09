@@ -8,7 +8,7 @@ Ce document résume l'historique complet des décisions de design/produit prises
 
 Carte interactive publique du patrimoine architectural français méconnu : mouvement moderne, brutalisme, Art Déco, architecture industrielle et rationaliste. 241 lieux réels, données officielles Mérimée/POP (Ministère de la Culture) — y compris un champ `historique` avec du texte curatorial officiel sourcé (jamais inventé). Public : grand public curieux, pas des experts. Ton éditorial/culturel, pas touristique-kitsch.
 
-Site 100% statique, aucun backend, aucune dépendance à installer. `index.html` (structure/style/logique) + `data.json` (les 241 lieux), chargé via `fetch()`.
+Site 100% statique, aucun backend, aucune dépendance à installer. `index.html` (structure/style/logique) + `data/data.json` (les 241 lieux), chargé via `fetch()`. Toutes les bases de données (la base en ligne et les candidates pas encore fusionnées) vivent sous `data/` — voir le README pour le détail.
 
 ## Historique chronologique des décisions
 

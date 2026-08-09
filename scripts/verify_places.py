@@ -32,7 +32,7 @@ import urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).parent
-DATA_PATH = HERE.parent / "data.json"
+DATA_PATH = HERE.parent / "data" / "data.json"
 REPORT_PATH = HERE.parent / "verify_report.txt"
 
 BAN_REVERSE = "https://api-adresse.data.gouv.fr/reverse/?lon={lon}&lat={lat}"
