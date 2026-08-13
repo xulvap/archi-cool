@@ -16,7 +16,7 @@
        (line/inscrit/ink-soft) move into the olive family here. */
     --ink:#172713; --ink-soft:#6f796d; --paper:#f2f2f0; --card:#ffffff;
     --panel:#fbfaf7; --line:#dadcd9; --accent:#172713; --accent-soft:#fbfaf7;
-    --classe:#172713; --inscrit:#979e95;
+    --classe:#172713; --inscrit:#979e95; --acr:#9c7a2e;
     /* Small chips (style/status tags, "Propriété privée" box) sat on --panel — nearly the
        same near-white as the glass surface behind them, so they barely read as distinct
        elements. A low-opacity olive wash gives them their own visible boundary instead. */
@@ -185,6 +185,11 @@
   .fd-option .count{margin-left:auto;opacity:.5;font-weight:500;font-size:11px;}
   .fd-note{font-size:11px;color:var(--ink-soft);line-height:1.5;margin:6px 6px 2px;padding-top:10px;border-top:1px solid var(--line);}
 
+  /* Plain text, no link, no button styling — deliberately not a CTA. This app has no
+     partnership or affiliation with the ministère de la Culture; it just reads publicly
+     available notices from their site, and that has to stay unambiguous. */
+  .dp-source-note{font-size:10.5px;color:var(--ink-soft);line-height:1.5;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);}
+
   #main{flex:1;display:flex;overflow:hidden;position:relative;}
   #sidebar{
     width:340px;min-width:340px;overflow-y:auto;border-right:1px solid rgba(218,220,217,.7);
@@ -207,6 +212,7 @@
   }
   .badge.classe{color:var(--classe);}
   .badge.inscrit{color:var(--inscrit);}
+  .badge.acr{color:var(--acr);}
   .place-item.selected .badge{color:#fff;background:rgba(255,255,255,.15);}
   .tag-style{font-size:9.5px;background:var(--chip-bg);padding:4px 9px;border-radius:999px;color:var(--ink);letter-spacing:.2px;font-weight:600;}
   .dist{font-size:10.5px;color:var(--accent);font-weight:700;margin-left:auto;}
@@ -344,7 +350,7 @@
   .dp-value{font-size:13.5px;line-height:1.45;}
   /* Same size/weight/line-height as .dp-value now (was 11.5px italic) — every field's actual
      content reads as one consistent body style; only labels/tags/title stay differentiated. */
-  .visit-note{font-size:13.5px;color:var(--ink-soft);line-height:1.45;margin-top:6px;}
+  .visit-note{font-size:13.5px;line-height:1.45;margin-top:6px;}
 
 
   /* --- "Intérêt": a short sourced excerpt from the official Mérimée historical note, shown
@@ -877,7 +883,6 @@
       </div>
       <div id="dp-footer">
         <a class="dp-link primary" id="dp-link-gmaps" target="_blank" href="#">Voir sur Google Maps</a>
-        <a class="dp-link" id="dp-link-pop" target="_blank" href="#">Voir la fiche officielle</a>
       </div>
     </div>
   </div>
@@ -898,6 +903,7 @@ const STYLE_COLORS = {
   "Industriel et rationaliste": "#681916",
   "Art Déco": "#0e8c83",
   "Brutalisme": "#ffb852",
+  "Post-modernisme": "#8a5a83",
 };
 
 // zoomControl/attributionControl:false because Leaflet's built-in controls default to
@@ -1223,6 +1229,15 @@ function getFiltered(){
 }
 
 function statutBadge(statut){
+  // Places sourced from Wikidata are pulled in by architectural style, not by protection
+  // status — most of them (cathédrale d'Évry, Tour Trinity…) simply aren't Monuments
+  // Historiques at all. The old fallback badged anything non-"classé" as "Inscrit MH", which
+  // would misstate that for every one of them — show no badge instead of a wrong one.
+  if(!statut) return '';
+  // ACR ("Architecture contemporaine remarquable") is a quality label, not a legal MH
+  // protection — badging it "Inscrit MH" (the old fallback for anything non-"classé") would
+  // misstate its actual legal status, so it gets its own badge instead.
+  if(/labellisé ACR/i.test(statut)) return `<span class="badge acr">Labellisé ACR</span>`;
   const isClasse = /classé/i.test(statut);
   const cls = isClasse ? 'classe' : 'inscrit';
   const label = isClasse ? 'Classé MH' : 'Inscrit MH';
@@ -1267,6 +1282,9 @@ function formatProtectionFR(raw){
 }
 
 function protectionExplain(statut){
+  if(/labellisé ACR/i.test(statut)){
+    return "Label « Architecture contemporaine remarquable » : une reconnaissance du ministère de la Culture pour des édifices récents de qualité — ce n'est pas une protection Monument Historique.";
+  }
   if(/classé/i.test(statut)){
     return "Classé Monument Historique : le plus haut niveau de protection du patrimoine français. Toute intervention sur l'édifice est très encadrée par l'État.";
   }
@@ -1300,6 +1318,10 @@ function cap(s){ return s ? s.charAt(0).toUpperCase()+s.slice(1) : s; }
 // person's name; institutions, firms ("X et Y"), roles ("peintre"), pseudonyms (Le Corbusier)
 // and ambiguous particle-led surnames ("De Galéa", "Cotte Robert de") are left untouched rather
 // than risk mangling them with a naive word-swap.
+// Wikidata-origin merged places use "WDQ..." refs — everything else (the original 241 MH +
+// the 392 merged ACR places) is Mérimée-family data, with raw-value conventions (name order,
+// notice attribution) that don't hold for Wikidata's own fields.
+function isWikidataOrigin(d){ return d.ref.startsWith('WDQ'); }
 const NAME_PARTICLES = new Set(['de','du','des','la','le','les','van','von','der','di','da']);
 const NON_PERSON_HINTS = ['commune','communaut','association','architecte','peintre','société','societe',
   'frères','freres','bâtiments','batiments','monuments historiques','diocésaine','diocesaine',
@@ -1313,11 +1335,15 @@ function normalizeCaseWord(word){
   if(word.length < 2 || word !== word.toUpperCase() || word === word.toLowerCase()) return word;
   return word.split('-').map(part => part.charAt(0) + part.slice(1).toLowerCase()).join('-');
 }
-function formatArchitecteName(token){
+// swapOrder: only Mérimée-family data (MH, ACR) is stored "Nom Prénom" and needs reordering.
+// Wikidata's own architecte values are already in natural "Prénom Nom" order (e.g. "Ricard
+// Bofill i Leví") — running the swap on those mangles a name that was already correct, so
+// callers pass swapOrder:false for Wikidata-origin places (see WIKIDATA_ORIGIN below).
+function formatArchitecteName(token, swapOrder){
   token = token.trim();
   if(!token || token === 'Le Corbusier') return token;
   const words = token.split(/\s+/).map(normalizeCaseWord);
-  if(words.length < 2) return words.join(' ');
+  if(!swapOrder || words.length < 2) return words.join(' ');
   const lower = token.toLowerCase();
   if(NON_PERSON_HINTS.some(h => lower.includes(h))) return words.join(' ');
   if(words.some(w => w.toLowerCase() === 'et')) return words.join(' '); // "Gentil et Bourdet" = a firm, not a person
@@ -1327,9 +1353,9 @@ function formatArchitecteName(token){
   const surname = words.slice(0, -1).join(' ');
   return `${firstname} ${surname}`;
 }
-function formatArchitecte(raw){
+function formatArchitecte(raw, swapOrder){
   if(!raw) return raw;
-  return raw.split(',').map(formatArchitecteName).join(', ');
+  return raw.split(',').map(t => formatArchitecteName(t, swapOrder)).join(', ');
 }
 
 // Shared classification used both by the "Propriété" filter and the detail-sheet verdict below,
@@ -1458,8 +1484,8 @@ function render(){
     item.className = 'place-item' + (d.ref===selectedRef ? ' selected' : '');
     const distStr = d._dist!=null ? `<span class="dist">${d._dist.toFixed(0)} KM</span>` : '';
     item.innerHTML = `
-      <p class="place-name">${d.nom}</p>
-      <p class="place-sub">${d.commune} · ${d.dept}${d.architecte ? ' · '+formatArchitecte(d.architecte) : ''}</p>
+      <p class="place-name">${cap(d.nom)}</p>
+      <p class="place-sub">${d.commune} · ${d.dept}${d.architecte ? ' · '+formatArchitecte(d.architecte, !isWikidataOrigin(d)) : ''}</p>
       <div class="place-tags">
         ${statutBadge(d.statut)}
         <span class="tag-style">${d.styles.join(', ')}</span>
@@ -1545,11 +1571,10 @@ function selectPlace(d, flyToPlace){
     map.panTo(center, {duration: 0.6});
   }
   const gmapsQuery = encodeURIComponent(`${d.nom}, ${d.commune}, France`);
-  document.getElementById('dp-link-pop').href = d.lien_pop;
   document.getElementById('dp-link-gmaps').href = `https://www.google.com/maps/search/?api=1&query=${gmapsQuery}`;
 
   const verdict = visitVerdict(d);
-  const architecteFmt = formatArchitecte(d.architecte);
+  const architecteFmt = formatArchitecte(d.architecte, !isWikidataOrigin(d));
   const architecteCount = d.architecte ? d.architecte.split(',').filter(s => s.trim()).length : 0;
   const architecteLabel = architecteCount > 1 ? 'Architectes' : 'Architecte';
 
@@ -1567,8 +1592,8 @@ function selectPlace(d, flyToPlace){
   const cardStyleColor = STYLE_COLORS[pinStyleFor(d)] || '#746f67';
   const miniPhoto = document.getElementById('dp-mini-photo');
   miniPhoto.style.background = d.image ? cardStyleColor : '';
-  miniPhoto.innerHTML = d.image ? `<img loading="eager" decoding="async" src="${d.image}" alt="${escapeHtml(d.nom)}">` : '';
-  document.getElementById('dp-mini-title').textContent = d.nom;
+  miniPhoto.innerHTML = d.image ? `<img loading="eager" decoding="async" src="${d.image}" alt="${escapeHtml(cap(d.nom))}">` : '';
+  document.getElementById('dp-mini-title').textContent = cap(d.nom);
   document.getElementById('dp-mini-architect').textContent = architecteFmt;
   // Each attribute now appears once, in whichever spot is most useful — except style, which
   // is worth repeating right next to the title as a quick visual identifier. The MH status
@@ -1577,9 +1602,9 @@ function selectPlace(d, flyToPlace){
   // classé vs. inscrit on hover/tap) instead of competing for space at the top.
   const dp = document.getElementById('dp-content');
   dp.innerHTML = `
-    ${d.image ? `<div class="dp-hero" style="background:${cardStyleColor}"><img src="${d.image}" alt="${escapeHtml(d.nom)}"></div>` : ''}
+    ${d.image ? `<div class="dp-hero" style="background:${cardStyleColor}"><img src="${d.image}" alt="${escapeHtml(cap(d.nom))}"></div>` : ''}
     <div class="dp-eyebrow">${d.dept} — ${d.region}</div>
-    <h2>${d.nom}</h2>
+    <h2>${cap(d.nom)}</h2>
     <div class="dp-badges">
       ${d.styles.map(s => `<span class="dp-fact"><span class="dot" style="background:${STYLE_COLORS[s]||'#746f67'}"></span>${s}</span>`).join('')}
     </div>
@@ -1595,20 +1620,21 @@ function selectPlace(d, flyToPlace){
       <div class="dp-label">Époque</div>
       <div class="dp-value">${d.decennie}</div>
     </div>
-    <div class="dp-row">
+    ${d.protection ? `<div class="dp-row">
       <div class="dp-label dp-label-info">
-        Monument protégé
+        ${/labellisé ACR/i.test(d.statut) ? 'Label patrimoine' : 'Monument protégé'}
         <button class="mh-info-btn" type="button" aria-label="En savoir plus sur ce statut">i</button>
         <span class="mh-tooltip">${protectionExplain(d.statut)}</span>
       </div>
       <div class="dp-value">${formatProtectionFR(d.protection)}</div>
-    </div>
+    </div>` : ''}
     <div class="dp-row">
       <div class="dp-label">Type de propriété</div>
       <div class="visit-note">${visitNote(d)}</div>
     </div>
     ${d.precision_coord === 'approx_commune' ? '<div class="dp-row"><div class="dp-label">⚠️ Localisation</div><div class="dp-value">Position approximative (au niveau de la commune) — coordonnées précises pas encore disponibles dans la base officielle.</div></div>' : ''}
     ${d.adresse ? `<div class="dp-row"><div class="dp-label">Adresse</div><div class="dp-value">${escapeHtml(abbreviateAddress(d.adresse))}, ${d.code_postal ? d.code_postal+' ' : ''}${escapeHtml(d.code_postal ? communeForAddress(d.commune) : d.commune)}</div></div>` : ''}
+    ${d.lien_pop && !isWikidataOrigin(d) ? `<div class="dp-source-note">Informations issues de la notice officielle du ministère de la Culture (base Mérimée).</div>` : ''}
   `;
   panel.classList.add('open');
   document.getElementById('app').classList.add('detail-open');

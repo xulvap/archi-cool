@@ -97,8 +97,32 @@ lieux :
 
 ## Statut
 
-432 lieux (397 nouveaux), 4 styles sur 5 directement fiables (P149 natif),
-1 à revérifier (Industriel et rationaliste, proxy par type de bâtiment).
+**Fusion préparée le 2026-08-09, pas encore déployée sur la carte** : 332
+des 397 nouveaux lieux sont prêts et marqués `deja_sur_le_site: true` ici
+pour ne pas être re-traités, mais restent dans ce fichier — Paul veut les
+ajouter à `data/data.json` base par base, à sa demande. Écarts avec les
+397 :
+- **7 vrais doublons du site ou d'un autre lieu déjà fusionné**, trouvés
+  par nom+commune ou par proximité de coordonnées — le dédoublonnage
+  automatique par référence P380 les avait manqués (notice POP non-"PA"
+  pointant vers le même bâtiment, ou deux fiches Wikidata distinctes pour
+  le même site industriel).
+- **56 lieux trop épars, remis en attente** (`deja_sur_le_site` remis à
+  `false`) — aucun `commune`/`dept`/`region` renseigné (ex. "distillerie
+  Warenghem"), repérés par Paul après la première fusion. Règle retenue :
+  un lieu Wikidata doit au minimum avoir sa localisation complète pour
+  aller sur la carte.
+
+**Attention en cas de nouvelle fusion** : les champs `architecte`/`nom`
+de Wikidata suivent des conventions différentes de celles de Mérimée
+(ordre naturel "Prénom Nom", casse du label pas toujours capitalisée) —
+`index.html` gère ça via `isWikidataOrigin(d)` (basé sur le préfixe de
+ref "WDQ") plutôt qu'en supposant que toutes les bases sont au même
+format. Voir `CONTEXT.md` section "Fusion ACR + Wikidata" pour le détail.
+
+432 lieux au total, 4 styles sur 5 directement fiables (P149 natif), 1 à
+revérifier (Industriel et rationaliste, proxy par type de bâtiment).
 Champs mécaniques bien remplis (voir Complétion ci-dessus) ; `historique`
-en attente d'une décision de source. Rien n'est branché sur
-`index.html`/la carte.
+rempli pour la quasi-totalité des lieux avec une source fiable trouvée
+(recherche web ciblée, jamais inventé) — quelques lieux trop peu
+documentés en ligne restent sans historique, laissé vide plutôt que deviné.

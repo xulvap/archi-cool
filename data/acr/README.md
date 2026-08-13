@@ -125,8 +125,16 @@ côté par défaut. Voir `classify_styles.py` pour les critères de détection.
 
 ## Statut
 
-Squelette de données prêt (1824 entrées, champs mécaniques peuplés).
-Classification des styles : première passe complète terminée (417/1824, voir
-ci-dessus). Rien n'est
-encore branché sur `index.html`/la carte — c'est volontaire, à la demande de
-Paul.
+**Fusion préparée le 2026-08-09, pas encore déployée sur la carte** : les
+392 lieux stylés qui avaient aussi des coordonnées sont prêts et marqués
+`deja_sur_le_site: true` ici pour ne pas être re-traités, mais restent
+dans ce fichier — Paul veut les ajouter à `data/data.json` base par base,
+à sa demande, plutôt que tout d'un coup. Le "5e style" Post-modernisme
+évoqué ci-dessus a été validé par Paul et ajouté à `index.html` à cette
+occasion (indépendamment de la fusion effective des données).
+
+Restent dans ce fichier, non fusionnés :
+- **~1400 lieux sans style classé** — le vrai chantier restant, voir
+  "Ce qui reste à faire avant fusion" ci-dessus.
+- **28 lieux stylés mais sans coordonnées** — prêts sur le fond, juste
+  besoin d'un géocodage avant de pouvoir apparaître sur la carte.
