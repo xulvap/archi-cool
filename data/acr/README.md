@@ -133,8 +133,51 @@ dans ce fichier — Paul veut les ajouter à `data/data.json` base par base,
 évoqué ci-dessus a été validé par Paul et ajouté à `index.html` à cette
 occasion (indépendamment de la fusion effective des données).
 
+**2e passe de classification (2026-08-18), par recherche web par lieu** —
+Paul a demandé de reprendre les ~1400 lieux sans style via des agents en
+arrière-plan (un à la fois, contrainte de ressources), lot par lot de
+~140 lieux, avec la même méthode stricte que pour les `historique` : un
+style n'est retenu que si une source fiable le confirme explicitement
+*pour ce bâtiment précis* (citation directe vérifiée, jamais une
+extraction WebSearch prise telle quelle — plusieurs agents ont dû
+rejeter des résumés WebSearch qui inventaient des styles absents de la
+source réelle). Résultat : **672 lieux classés au total** (420 → 672,
++252), dont **642 avec coordonnées** (392 → 642, +250 prêts sur le
+fond). Répartition complète : Modernisme 256, Industriel et
+rationaliste 178, Art Déco 155, Brutalisme 72, Post-modernisme 18.
+
+En parallèle, **211 lieux supplémentaires** ont été repérés comme
+probablement hors-sujet (pas un bâtiment isolé — lotissement, cité,
+station de sports d'hiver, ville nouvelle, ouvrage militaire
+multi-structures...) mais **pas retirés du jeu** ni marqués comme tels
+dans `data-acr.json` : à trancher avec Paul avant tout filtrage
+définitif. Le reste (~940 lieux) n'a toujours aucun signal de style
+exploitable après cette 2e passe — sources muettes sur le style, ou
+vocabulaire hors des 5 catégories (régionalisme, classicisme,
+néo-normand, etc.).
+
+**Complétion `historique` (2026-08-26)** — après la passe de classification,
+307 lieux se sont retrouvés sans texte `historique`. D'abord tenté via
+`enrich-from-pop` (relecture directe de la notice POP officielle) : **0
+résultat**, la notice elle-même est vide sur ce champ pour ces 307 lieux
+(vérifié à la main, pas un bug d'extraction). Repassé en recherche web
+par lieu, mêmes agents/méthode que pour les styles (texte retenu
+seulement si une source fiable donne un vrai contenu factuel pour ce
+bâtiment précis, jamais deviné) : **231 historiques trouvés et
+remplis** sur les 307 (307 → 76 restants, sources réellement
+introuvables en ligne pour ces lieux peu documentés). Deux écarts de
+données repérés au passage et signalés sans être corrigés
+automatiquement : l'Auditorium de Royan (ACR0001551, architecte
+probablement Marcel Canellas et non Maillard/Jourdain) et plusieurs
+petits écarts de date/nom d'architecte entre le jeu ACR et les sources
+trouvées (ex. Clinique Auguste-Lumière Lyon, Stella Matutina
+Saint-Cloud) — à vérifier avec Paul avant toute correction.
+
 Restent dans ce fichier, non fusionnés :
-- **~1400 lieux sans style classé** — le vrai chantier restant, voir
-  "Ce qui reste à faire avant fusion" ci-dessus.
-- **28 lieux stylés mais sans coordonnées** — prêts sur le fond, juste
+- **~940 lieux sans style classé** après deux passes — le vrai chantier
+  restant, demanderait une 3e passe encore plus ciblée ou l'acceptation
+  qu'une partie du jeu ACR ne sera jamais classable sans deviner.
+- **30 lieux stylés mais sans coordonnées** — prêts sur le fond, juste
   besoin d'un géocodage avant de pouvoir apparaître sur la carte.
+- **76 lieux sans `historique`** malgré la recherche web — probablement
+  non documentés en ligne.
