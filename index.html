@@ -343,7 +343,11 @@
   .tone-neutral{background:var(--chip-bg);color:var(--ink-soft);}
 
   .dp-row{margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--line);}
-  .dp-row:last-of-type{border-bottom:none;}
+  /* :last-of-type alone isn't enough: it matches "last <div> sibling", and .dp-source-note
+     (also a div) often renders right after the rows — which stops the true last .dp-row from
+     ever matching :last-of-type, leaving its border-bottom plus .dp-source-note's own
+     border-top stacked into a visible double line. The :has() clause covers that case. */
+  .dp-row:last-of-type,.dp-row:has(+ .dp-source-note){border-bottom:none;}
   /* Bolder, uppercase, full-ink labels — closer to the weight of Rains' own section titles
      than the earlier lighter/grayer eyebrow treatment. */
   .dp-label{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--ink);margin-bottom:5px;font-weight:800;}
