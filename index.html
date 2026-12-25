@@ -927,7 +927,10 @@ L.control.attribution({prefix:false, position:'topleft'}).addTo(map);
 // colored land-use fill — so the map stays calm at a wide zoom and only reveals street-level
 // detail as you zoom in, rather than dumping every road and POI label on screen at once.
 // Place names/labels come straight from OSM data, already in French for French places.
-L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+// CARTO requires a key on raster tiles. It is public by design (it travels in every tile URL);
+// manage or restrict it at dashboard.basemaps.carto.com.
+const CARTO_KEY = 'cb1_5v7h_1_baffd2dd74461fe912bb01a5';
+L.tileLayer(`https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png?key=${CARTO_KEY}`, {
   maxZoom: 19,
   subdomains: 'abcd',
   attribution: '&copy; contributeurs <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank">CARTO</a>'
